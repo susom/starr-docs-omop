@@ -47,6 +47,7 @@ def offline_render(root: Path) -> None:
                     "_site",
                     ".quarto",
                     ".jupyter_cache",
+                    "*_cache",
                     "__pycache__",
                     ".ruff_cache",
                 ),

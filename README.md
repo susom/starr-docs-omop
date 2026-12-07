@@ -168,7 +168,7 @@ changes offline. The Excel download requires a prior dictionary build.
 1. **Docker Desktop** — [Download and install Docker](https://www.docker.com/products/docker-desktop/)
 2. **Visual Studio Code** — [Download VS Code](https://code.visualstudio.com/)
 3. **Dev Containers extension** — Install from the [VS Code marketplace](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-4. **Google Cloud authentication** — Authenticate with the `gcloud` CLI on your host when authoring or refreshing BigQuery-backed FAQ cells. Your `~/.config/gcloud` directory is mounted into the container (see [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json)). Unchanged FAQ computations are served from `docs/_freeze/` without needing live BigQuery access.
+4. **Google Cloud authentication** — Authenticate with the `gcloud` CLI on your host when authoring or refreshing BigQuery-backed FAQ cells. Your `~/.config/gcloud` directory is mounted read-only into the container and created automatically if absent (see [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json)). Unchanged FAQ computations are served from `docs/_freeze/` without needing live BigQuery access.
 
 When you open the folder in the dev container, [post_create.sh](post_create.sh) runs automatically and:
 
@@ -192,7 +192,7 @@ uv run python -m ipykernel install --user --name=starr-docs
 ### Previewing the Site Locally
 
 ```bash
-uv sync  # run this first if the .venv hasn't been built yet
+uv sync  # run on first setup or after pyproject.toml changes
 source .venv/bin/activate
 cd docs
 quarto preview
@@ -200,11 +200,11 @@ quarto preview
 
 This runs the pre-render hooks (regenerating the OMOP, FAQ, and llms.txt content) and serves the site with live reload.
 
-[docs/_quarto.yml](docs/_quarto.yml) enables project-level `execute.cache: true` (backed by `jupyter-cache` in gitignored `.jupyter_cache/`) and `execute.freeze: auto` (stored in committed `docs/_freeze/`). Because `docs/faq.qmd` is the only page with executable code cells:
+[docs/_quarto.yml](docs/_quarto.yml) enables project-level `execute.cache: true` (backed by `jupyter-cache` in gitignored `.jupyter_cache/` for Python, or `*_cache/` for R/knitr) and `execute.freeze: auto` (stored in committed `docs/_freeze/`). Because `docs/faq.qmd` is the only page with executable code cells:
 
 - When `docs/faqs/q*.qmd` entries are unchanged, `quarto preview`, `quarto render`, and `quarto publish` reuse `docs/_freeze/` without launching Jupyter or requiring `gcloud` credentials.
-- When any `docs/faqs/q*.qmd` changes, `freeze: auto` re-executes `docs/faq.qmd` (using `jupyter-cache` for unchanged cell inputs when applicable) and updates `docs/_freeze/`. Commit the updated `docs/_freeze/` alongside your FAQ changes.
-- To force a live BigQuery refresh of FAQ outputs without editing `q*.qmd`, run:
+- When any `docs/faqs/q*.qmd` changes, `freeze: auto` re-renders `docs/faq.qmd` and updates `docs/_freeze/`. Because `jupyter-cache` caches at the whole-notebook level, prose-only edits reuse cached outputs without hitting BigQuery, whereas adding or editing any code cell re-executes all code cells in `docs/faq.qmd`. Commit the regenerated `docs/faq.qmd` and updated `docs/_freeze/` alongside your FAQ changes.
+- To force a live BigQuery refresh of FAQ outputs without editing `q*.qmd` (requires `gcloud` credentials; note this also runs project `pre-render` hooks including cloning `starr-data-lake`, so review `git status` and commit the updated `docs/_freeze/` files afterward), run:
 
   ```bash
   cd docs && quarto render faq.qmd --cache-refresh

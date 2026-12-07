@@ -1,6 +1,6 @@
 /.quarto/
 /.jupyter_cache/
-/_freeze/site_libs/
+*_cache/
 _site
 
 **/*.quarto_ipynb*
