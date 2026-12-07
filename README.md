@@ -168,7 +168,7 @@ changes offline. The Excel download requires a prior dictionary build.
 1. **Docker Desktop** — [Download and install Docker](https://www.docker.com/products/docker-desktop/)
 2. **Visual Studio Code** — [Download VS Code](https://code.visualstudio.com/)
 3. **Dev Containers extension** — Install from the [VS Code marketplace](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-4. **Google Cloud authentication** — Authenticate with the `gcloud` CLI on your host when authoring or refreshing BigQuery-backed FAQ cells. Your `~/.config/gcloud` directory is mounted read-only into the container and created automatically if absent (see [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json)). Unchanged FAQ computations are served from `docs/_freeze/` without needing live BigQuery access.
+4. **Google Cloud authentication** — Authenticate with the `gcloud` CLI on your host when editing FAQ entries (`docs/faqs/q*.qmd`) or refreshing BigQuery-backed FAQ snapshots. Your `~/.config/gcloud` directory is mounted read-only into the container and created automatically if absent (see [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json)). Unchanged FAQ computations are served from `docs/_freeze/` without needing live BigQuery access.
 
 When you open the folder in the dev container, [post_create.sh](post_create.sh) runs automatically and:
 
@@ -203,7 +203,7 @@ This runs the pre-render hooks (regenerating the OMOP, FAQ, and llms.txt content
 [docs/_quarto.yml](docs/_quarto.yml) enables project-level `execute.cache: true` (backed by `jupyter-cache` in gitignored `.jupyter_cache/` for Python, or `*_cache/` for R/knitr) and `execute.freeze: auto` (stored in committed `docs/_freeze/`). Because `docs/faq.qmd` is the only page with executable code cells:
 
 - When `docs/faqs/q*.qmd` entries are unchanged, `quarto preview`, `quarto render`, and `quarto publish` reuse `docs/_freeze/` without launching Jupyter or requiring `gcloud` credentials.
-- When any `docs/faqs/q*.qmd` changes, `freeze: auto` re-renders `docs/faq.qmd` and updates `docs/_freeze/`. Because `jupyter-cache` caches at the whole-notebook level, prose-only edits reuse cached outputs without hitting BigQuery, whereas adding or editing any code cell re-executes all code cells in `docs/faq.qmd`. Commit the regenerated `docs/faq.qmd` and updated `docs/_freeze/` alongside your FAQ changes.
+- When any `docs/faqs/q*.qmd` changes, `freeze: auto` invalidates the committed freeze, re-renders `docs/faq.qmd`, and updates `docs/_freeze/`. Because `jupyter-cache` caches at the whole-notebook level in gitignored `.jupyter_cache/`, prose-only edits reuse cached outputs without hitting BigQuery only when a matching local notebook cache already exists; on a fresh checkout (without a matching local `.jupyter_cache/` entry), or whenever any code cell is added or edited, all code cells in `docs/faq.qmd` execute and require `gcloud` / BigQuery credentials. Commit the regenerated `docs/faq.qmd` and updated `docs/_freeze/` alongside your FAQ changes.
 - To force a live BigQuery refresh of FAQ outputs without editing `q*.qmd` (requires `gcloud` credentials; note this also runs project `pre-render` hooks including cloning `starr-data-lake`, so review `git status` and commit the updated `docs/_freeze/` files afterward), run:
 
   ```bash

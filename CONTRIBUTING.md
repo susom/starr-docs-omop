@@ -208,7 +208,7 @@ refactor(scripts): simplify llms.txt generation
 
 1. Create a branch off `main` (see [Branching](#branching)).
 2. Make your changes — edit `.qmd` pages or add FAQ entries.
-3. Preview locally with `quarto preview` (or run `quarto render`) and confirm everything renders. If you added or modified executable FAQ entries, ensure you are authenticated with `gcloud` and run `quarto render` (or restart `quarto preview` — live reload does not re-run `pre-render` hooks) so `docs/faq.qmd` and `docs/_freeze/` refresh, and include both in your commit.
+3. Preview locally with `quarto preview` (or run `quarto render`) and confirm everything renders. If you added or modified FAQ entries (`docs/faqs/q*.qmd`), ensure you are authenticated with `gcloud` (unless a matching local `.jupyter_cache/` exists for a prose-only edit) and run `quarto render` (or restart `quarto preview` — live reload does not re-run `pre-render` hooks) so `docs/faq.qmd` and `docs/_freeze/` refresh, and include both in your commit.
 4. Confirm you did **not** hand-edit any generated files.
 5. Open a pull request; the [pull request template](.github/pull_request_template.md)
    is applied automatically — fill it in.
