@@ -11,10 +11,11 @@ websites documentation for page layout, navigation, and formatting options.
 ## Before You Start
 
 - Make sure you can preview the site locally — see [Developer Guide](README.md#developer-guide) in the README.
-- Some pages are **generated** and must **not** be edited by hand:
-  `docs/omop_data_model.qmd`, `docs/faq.qmd`, `docs/release_notes.qmd`,
-  `docs/released_datasets.qmd`, `docs/llms.txt`, and `docs/llms-full.txt`.
-  They are produced by the `pre-render` hooks defined in [docs/_quarto.yml](docs/_quarto.yml).
+- Some pages and execution snapshots are **generated** and must **not** be edited by hand:
+  `docs/omop_data_model.qmd`, `docs/omop_data_dictionary.qmd`, `docs/faq.qmd`,
+  `docs/release_notes.qmd`, `docs/released_datasets.qmd`, `docs/llms.txt`,
+  `docs/llms-full.txt`, and `docs/_freeze/`.
+  They are produced by Quarto and the `pre-render` hooks defined in [docs/_quarto.yml](docs/_quarto.yml).
 
 ## Authoring Content
 
@@ -207,7 +208,7 @@ refactor(scripts): simplify llms.txt generation
 
 1. Create a branch off `main` (see [Branching](#branching)).
 2. Make your changes — edit `.qmd` pages or add FAQ entries.
-3. Preview locally with `quarto preview` and confirm everything renders.
+3. Preview locally with `quarto preview` (or run `quarto render`) and confirm everything renders. If you added or modified FAQ entries (`docs/faqs/q*.qmd`), ensure you are authenticated with `gcloud` (unless a matching local `.jupyter_cache/` exists for a prose-only edit) and run `quarto render` (or restart `quarto preview` — live reload does not re-run `pre-render` hooks) so `docs/faq.qmd` and `docs/_freeze/` refresh, and include both in your commit.
 4. Confirm you did **not** hand-edit any generated files.
 5. Open a pull request; the [pull request template](.github/pull_request_template.md)
    is applied automatically — fill it in.

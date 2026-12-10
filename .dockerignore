@@ -5,6 +5,8 @@
 .temp
 **/__pycache__
 **/.quarto
+**/.jupyter_cache
+**/*_cache
 **/.ruff_cache
 **/.pytest_cache
 **/.env

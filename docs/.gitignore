@@ -1,4 +1,6 @@
 /.quarto/
+/.jupyter_cache/
+*_cache/
 _site
 
 **/*.quarto_ipynb*

@@ -25,8 +25,9 @@
     // Required by the devcontainer load sequence so packages can be installed after the container starts.
     "ROOT": "TRUE"
   },
+  "initializeCommand": "mkdir -p \"${localEnv:HOME}/.config/gcloud\"",
   "mounts": [
-    "source=${localEnv:HOME}/.config/gcloud,target=/root/.config/gcloud,type=bind"
+    "source=${localEnv:HOME}/.config/gcloud,target=/root/.config/gcloud,type=bind,readonly"
   ],
   "postCreateCommand": "bash post_create.sh"
 }
